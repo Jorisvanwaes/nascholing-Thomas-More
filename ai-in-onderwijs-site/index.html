@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI in onderwijs opdrachten</title>
+<meta name="description" content="Werkpagina bij een presentatie over AI in het onderwijs. Deelnemers scannen een QR-code, openen vijf opdrachten als uitklapbare blokken, kopiëren prompts, bouwen een eigen prompt op, lezen verdieping over AI in de klas, agents, creativiteit en tools, en bladeren door de dia's. Witte pagina in Notion-stijl met oranje koppen en zachte gekleurde blokken. Ook bruikbaar als oefenblad prompten voor leerkrachten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+<style>
+/* Plan: één smalle kolom zoals een Notion-pagina. Oranje band bovenaan, blokken onder elkaar: meedoen, opdrachten als uitklapblokken, dia's, links. Eén licht thema, bewust: de huisstijl is wit met oranje. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#00283c;--muted:#5b7380;--line:#e3e8ea;--orange:#fa6432;--teal:#00627b;--peach:#fff1e6;--mist:#e9f3f6;--mint:#eaf6ea;
+--head:"Century Gothic","Questrial","Avenir Next","Trebuchet MS",sans-serif;--body:Arial,"Helvetica Neue",Helvetica,sans-serif;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--head);font-weight:400;color:var(--orange);line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--teal)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.page{max-width:780px;margin:0 auto;padding:0 20px 64px;display:flex;flex-direction:column;gap:14px}
+.page>h2{font-size:1.5rem;margin-top:26px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.cover{height:150px;background-color:var(--orange);background-image:linear-gradient(135deg,rgba(255,255,255,.16) 25%,transparent 25%),linear-gradient(225deg,rgba(255,255,255,.16) 25%,transparent 25%),linear-gradient(45deg,rgba(255,255,255,.16) 25%,transparent 25%),linear-gradient(315deg,rgba(255,255,255,.16) 25%,transparent 25%);background-size:44px 22px;background-position:22px 0,22px 0,0 0,0 0}
+.title{padding-top:28px}
+.title h1{font-size:clamp(2.1rem,7vw,3rem)}
+.title p{margin:6px 0 0;color:var(--muted)}
+</style>
+<div class="cover" aria-hidden="true"></div>
+<div class="page">
+<header class="title">
+  <h1>AI in onderwijs</h1>
+  <p>Opdrachten bij de presentatie</p>
+</header>
+
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips a{border:1px solid var(--line);border-radius:999px;padding:5px 14px;text-decoration:none;color:var(--ink);font-size:.95rem}
+</style>
+<nav class="chips" aria-label="Op deze pagina">
+  <a href="#opdrachten">Opdrachten</a>
+  <a href="#verdieping">Verdieping</a>
+  <a href="#presentatie">Presentatie</a>
+  <a href="#links">Links</a>
+</nav>
+
+<style>
+.join{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:var(--mist);border-radius:10px;padding:18px}
+.join .qr{width:150px;flex:none;background:#fff;border-radius:8px;padding:6px;line-height:0}
+.join .qr svg{width:100%;height:auto}
+.join div{flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.join h2{font-size:1.4rem}
+.join code{font:400 .95rem var(--mono);overflow-wrap:anywhere}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:6px;padding:8px 16px;font-weight:700;cursor:pointer}
+.btn.small{padding:5px 12px;font-size:.9rem}
+.big{position:fixed;inset:0;z-index:20;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.big.on{display:flex}
+.big [data-qr]{display:block;width:min(78vh,88vw);line-height:0}
+.big svg,.join .qr svg{display:block;width:100%;height:auto}
+.big svg{width:min(78vh,88vw);height:auto}
+.big code{font:400 clamp(1rem,2.6vw,1.8rem) var(--mono);overflow-wrap:anywhere;text-align:center}
+.callout{background:var(--peach);border-radius:10px;padding:14px 18px;font-weight:700}
+</style>
+<section class="join" aria-label="Meedoen">
+  <span class="qr"><span data-qr></span></span>
+  <div>
+    <h2>Doe mee</h2>
+    <span>Scan de code of typ het adres.</span>
+    <code data-url></code>
+    <button class="btn" type="button" id="qr-open">Toon de code groot</button>
+  </div>
+</section>
+<div class="big" id="qr-big" role="dialog" aria-modal="true" aria-label="QR-code">
+  <span data-qr></span>
+  <code data-url></code>
+  <button class="btn" type="button" id="qr-close">Sluiten</button>
+</div>
+<p class="callout" style="margin:0">Plak nooit leerlinggegevens in een AI-tool.</p>
+
+<style>
+.toggle{border:1px solid var(--line);border-radius:10px}
+.toggle>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 16px}
+.toggle>summary::-webkit-details-marker{display:none}
+.toggle>summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);flex:none}
+.toggle[open]>summary::after{transform:rotate(45deg)}
+.num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font:700 1.05rem var(--head)}
+.toggle h3{font-size:1.2rem;color:var(--ink)}
+.min{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.body{padding:2px 16px 18px 66px;display:flex;flex-direction:column;gap:12px}
+.body>*{margin:0}
+.body h4{margin:8px 0 0;font:700 1rem var(--body);color:var(--teal)}
+.body ul{padding-left:1.2em}
+@media (max-width:520px){.body{padding-left:16px}}
+.prompt{background:#f5f7f8;border-radius:8px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.prompt pre{margin:0;flex:1;font:400 .95rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.builder{display:grid;gap:10px;background:var(--mint);border-radius:10px;padding:14px}
+.builder label{display:block;font-weight:700;font-size:.95rem;margin-bottom:3px}
+.builder input,.builder textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.builder textarea{min-height:70px;resize:vertical}
+.builder .prompt{background:#fff}
+.tools{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tools a{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.tools b{font:400 1.15rem var(--head);color:var(--orange)}
+.cases{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+.cases li{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.choices{display:flex;gap:6px;flex-wrap:wrap}
+.choices button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 14px;cursor:pointer;font-size:.92rem}
+.choices button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+</style>
+<h2 id="opdrachten">Opdrachten</h2>
+
+<details class="toggle" id="opdracht-1">
+  <summary><span class="num">1</span><h3>Zelfde vraag, ander antwoord</h3><span class="min">5 min</span></summary>
+  <div class="body">
+    <p>Stel deze vraag drie keer, telkens in een nieuwe chat.</p>
+    <div class="prompt"><pre>Vul aan met één woord: De belangrijkste eigenschap van een goede leerkracht is ...</pre><button class="btn small" type="button" data-copy>Kopieer</button></div>
+    <p>Vergelijk met je buur. Waarom verschillen de antwoorden?</p>
+  </div>
+</details>
+
+<details class="toggle" id="opdracht-2">
+  <summary><span class="num">2</span><h3>Betrap je AI</h3><span class="min">10 min</span></summary>
+  <div class="body">
+    <p>Stel een vraag waarop je het antwoord zeker kent: over je school, je gemeente of je leerplan.</p>
+    <p>Vraag naar de bronnen en controleer ze. Wat klopt niet?</p>
+  </div>
+</details>
+
+<details class="toggle" id="opdracht-3">
+  <summary><span class="num">3</span><h3>Bouw een sterke prompt</h3><span class="min">40 min</span></summary>
+  <div class="body">
+    <h4>1. Begin kaal</h4>
+    <div class="prompt"><pre>Maak een oefening over [onderwerp].</pre><button class="btn small" type="button" data-copy>Kopieer</button></div>
+    <h4>2. Bouw op</h4>
+    <p>Vul één veld in, kopieer en test. Voeg daarna telkens een veld toe.</p>
+    <div class="builder">
+      <div><label for="b-rol">Rol</label><input type="text" id="b-rol" data-b="rol" placeholder="leerkracht biologie in de tweede graad"></div>
+      <div><label for="b-taak">Taak</label><input type="text" id="b-taak" data-b="taak" placeholder="Herschrijf onderstaande tekst naar B1-niveau."></div>
+      <div><label for="b-context">Context</label><input type="text" id="b-context" data-b="context" placeholder="Voor 14-jarigen, een derde met Nederlands als tweede taal."></div>
+      <div><label for="b-beperk">Beperkingen</label><input type="text" id="b-beperk" data-b="beperk" placeholder="Maximaal 250 woorden. Geen vaktermen zonder uitleg."></div>
+      <div><label for="b-format">Outputformaat</label><input type="text" id="b-format" data-b="format" placeholder="Als tabel met drie kolommen: begrip, uitleg, voorbeeld."></div>
+      <div><label for="b-voorbeeld">Voorbeeld</label><textarea id="b-voorbeeld" data-b="voorbeeld" placeholder="Plak hier een voorbeeld dat al goed zit."></textarea></div>
+      <div class="prompt"><pre id="b-out">Je prompt verschijnt hier.</pre><button class="btn small" type="button" data-copy>Kopieer</button></div>
+    </div>
+    <h4>3. Laat de AI meedenken</h4>
+    <div class="prompt"><pre>Ik wil [doel]. Stel me eerst vijf vragen die je nodig hebt om dit goed te doen.</pre><button class="btn small" type="button" data-copy>Kopieer</button></div>
+    <div class="prompt"><pre>Verbeter mijn prompt en leg uit wat je veranderd hebt:
+
+[jouw prompt]</pre><button class="btn small" type="button" data-copy>Kopieer</button></div>
+    <h4>4. Ruil</h4>
+    <p>Ruil je prompt met iemand die een andere tool gebruikt. Vergelijk het resultaat.</p>
+  </div>
+</details>
+
+<details class="toggle" id="opdracht-4">
+  <summary><span class="num">4</span><h3>Probeer een tool</h3><span class="min">10 min</span></summary>
+  <div class="body">
+    <p>Kies er één die je nog niet kent.</p>
+    <div class="tools">
+      <a href="https://web.diffit.me"><b>Diffit</b><span>Lesblad op het leesniveau van je klas</span></a>
+      <a href="https://gamma.app"><b>Gamma</b><span>Presentatie uit enkele regels tekst</span></a>
+      <a href="https://notebooklm.google.com"><b>NotebookLM</b><span>Vragen stellen aan je eigen cursus</span></a>
+      <a href="https://www.napkin.ai"><b>Napkin</b><span>Van tekst naar schema</span></a>
+    </div>
+  </div>
+</details>
+
+<details class="toggle" id="opdracht-5">
+  <summary><span class="num">5</span><h3>Mag dit?</h3><span class="min">10 min</span></summary>
+  <div class="body">
+    <p>Overleg per twee en kies.</p>
+    <ol class="cases" id="cases"></ol>
+  </div>
+</details>
+
+<style>
+.body ol{padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.body ul{display:flex;flex-direction:column;gap:4px}
+.pair{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.pair>div{display:flex;flex-direction:column;gap:6px}
+.pair b{color:var(--teal)}
+.inline{display:flex;gap:8px 16px;flex-wrap:wrap;list-style:none;padding:0!important;flex-direction:row!important}
+#verdieping~details .body{padding-left:16px}
+</style>
+<h2 id="verdieping">Verdieping</h2>
+
+<details class="toggle" id="promptoptimizer">
+  <summary><h3>Promptoptimizer</h3></summary>
+  <div class="body">
+    <p>Een instructie die van je AI een promptcoach maakt. Hij analyseert je prompt, stelt enkele vragen, schrijft drie varianten en kiest de beste.</p>
+    <ol>
+      <li>Plak de instructie in een project (Claude), een GPT (ChatGPT) of een gem (Gemini).</li>
+      <li>Geef je ruwe prompt.</li>
+      <li>Beantwoord de vragen en neem de finale prompt over.</li>
+    </ol>
+    <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="po-copy">Kopieer de instructie</button><a class="btn" id="po-dl" href="prompt-optimizer.md" download="prompt-optimizer.md" style="display:inline-block;text-decoration:none">Download (.md)</a></p>
+  </div>
+</details>
+
+<details class="toggle" id="in-de-klas">
+  <summary><h3>AI in de klas</h3></summary>
+  <div class="body">
+    <h4>Maak afspraken</h4>
+    <p>Bouw samen met je klas een kader uit: wanneer mag AI, en wanneer niet?</p>
+    <h4>Laat leerlingen hun gesprek delen</h4>
+    <p>Vraag het hele gesprek met de AI op, niet alleen het resultaat.</p>
+    <h4>Laat altijd om bronnen vragen</h4>
+    <ol>
+      <li>Vraag in de prompt uitdrukkelijk om bronnen.</li>
+      <li>Blijf kritisch: een model kan bronnen verzinnen.</li>
+      <li>Zoek elke bron op. Bestaat ze, en zegt ze dit ook?</li>
+      <li>Laat leerlingen terugblikken: wat klopte, wat moest je zelf nog opzoeken?</li>
+    </ol>
+    <div class="prompt"><pre>Schrijf een korte paragraaf over de gevolgen van de opwarming van de aarde voor de poolkappen. Geef op het einde een lijst van alle bronnen die je gebruikt hebt, met auteur en jaartal.</pre><button class="btn small" type="button" data-copy>Kopieer</button></div>
+  </div>
+</details>
+
+<details class="toggle" id="agents">
+  <summary><h3>Agents: minder planlast</h3></summary>
+  <div class="body">
+    <p>Een agent is een assistent die je één keer instelt: je vak, je klas, je stijl. Daarna hoef je dat niet telkens te herhalen.</p>
+    <h4>Vijf voorbeelden</h4>
+    <ul>
+      <li><b>Differentiatie.</b> Zet je lesmateriaal om naar drie niveaus.</li>
+      <li><b>Lesvoorbereiding.</b> Kent je leerplan, je doelen en je methode.</li>
+      <li><b>Feedback.</b> Formuleert feedback in jouw toon.</li>
+      <li><b>Oudercommunicatie.</b> Schrijft berichten en nieuwsbrieven in de stijl van je school.</li>
+      <li><b>Toetsen.</b> Maakt vragen op maat van je leerdoelen.</li>
+    </ul>
+    <h4>Zo bouw je er één</h4>
+    <ol>
+      <li>Kies één taak die je veel tijd kost.</li>
+      <li>Maak een GPT in ChatGPT of een project in Claude.</li>
+      <li>Beschrijf je context, je stijl en wat je verwacht.</li>
+      <li>Voeg je leerplan en enkele goede voorbeelden toe.</li>
+      <li>Test en stuur bij.</li>
+    </ol>
+    <p><b>Let op.</b> Geen leerlinggegevens, en controleer altijd het resultaat.</p>
+    <p><a href="https://chatgpt.com/g/g-6919d35b1e44819180ccd375a05dd6a2-stage-observatie-verslag-en-feedback-generator">Voorbeeld: verslag en feedback bij een stageobservatie</a></p>
+  </div>
+</details>
+
+<details class="toggle" id="creativiteit">
+  <summary><h3>AI en creativiteit</h3></summary>
+  <div class="body">
+    <p>Beter goed gepikt dan slecht bedacht. Gebruik AI als brainstormpartner: start breed, combineer, en filter pas daarna.</p>
+    <h4>Tool of sparringpartner?</h4>
+    <div class="pair">
+      <div><b>Als tool</b><div class="prompt"><pre>Herschrijf deze dialoog. Maak hem emotioneler, maar niet overdreven.</pre></div><span>Je krijgt een correcte, voorspelbare herschrijving.</span></div>
+      <div><b>Als sparringpartner</b><div class="prompt"><pre>Deze afscheidsscène werkt niet. De dialoog voelt plat, maar ik weet niet waarom. Ligt het misschien niet aan wat ze zeggen, maar aan waar ze het zeggen?</pre></div><span>Je krijgt een gesprek, en ideeën die je zelf niet had.</span></div>
+    </div>
+    <h4>Van scène naar beeld</h4>
+    <ol>
+      <li>Schrijf je scènes uit. Een helder script is je kompas.</li>
+      <li>Kies één referentiebeeld met een uitgesproken stijl: sterke contrasten, een eigen kleurenpalet.</li>
+      <li>Laat een taalmodel tien varianten van je prompt schrijven. Test ze, en bouw verder op wat werkt.</li>
+    </ol>
+    <h4>Op een dood spoor?</h4>
+    <p>Keer terug naar het punt waar het nog goed zat en ga van daar verder.</p>
+    <h4>Schrijftools</h4>
+    <ul class="inline">
+      <li><a href="https://www.sudowrite.com">Sudowrite</a></li>
+      <li><a href="https://www.plotdot.net">Plotdot</a></li>
+      <li><a href="https://www.plotfactory.io">Plot Factory</a></li>
+      <li><a href="https://www.shortlyai.com">ShortlyAI</a></li>
+      <li><a href="https://novelai.net">NovelAI</a></li>
+      <li><a href="https://www.canva.com">Canva Magic Write</a></li>
+    </ul>
+  </div>
+</details>
+
+<details class="toggle" id="favoriete-tools">
+  <summary><h3>Mijn favoriete tools</h3></summary>
+  <div class="body">
+    <h4><a href="https://web.diffit.me">Diffit</a></h4>
+    <p>Lesmateriaal op maat van leesniveau en taal. Je vertrekt van een onderwerp, een tekst, een link of een video. Let op: vooral sterk in het Engels, en controleer altijd de inhoud.</p>
+    <h4><a href="https://notebooklm.google">NotebookLM</a></h4>
+    <p>Werkt alleen met de bronnen die jij oplaadt en verwijst ernaar. Goed voor samenvattingen, vragen en een audiobespreking van je cursus. Let op: denk na over wat je oplaadt.</p>
+    <h4><a href="https://gamma.app">Gamma</a></h4>
+    <p>Presentaties, documenten en websites uit een idee of een outline. Exporteert naar PowerPoint en pdf.</p>
+    <h4>Meer ontdekken</h4>
+    <ul class="inline">
+      <li><a href="https://centrumdigitaalleren.be/brain-tool/">Brain-tool</a></li>
+      <li><a href="https://theresanaiforthat.com/">There's an AI for that</a></li>
+      <li><a href="https://superwhisper.com/">Superwhisper</a></li>
+      <li><a href="https://app.magicschool.ai">MagicSchool</a></li>
+      <li><a href="https://www.teachshare.com/">TeachShare</a></li>
+    </ul>
+  </div>
+</details>
+
+<style>
+.deck{position:relative}
+.deck ul{list-style:none;margin:0;padding:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border:1px solid var(--line);border-radius:10px;scrollbar-width:thin}
+.deck li{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.deck img{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#f5f7f8}
+.deckbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.deckbar span{color:var(--muted);font-variant-numeric:tabular-nums}
+</style>
+<h2 id="presentatie">Presentatie</h2>
+<div class="deck">
+  <ul id="deck" tabindex="0" aria-label="Dia's">
+      <li><img src="slides/d-01.jpg" alt="Dia 1" width="1280" height="720"></li>
+      <li><img src="slides/d-02.jpg" alt="Dia 2" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-03.jpg" alt="Dia 3" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-04.jpg" alt="Dia 4" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-05.jpg" alt="Dia 5" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-06.jpg" alt="Dia 6" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-07.jpg" alt="Dia 7" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-08.jpg" alt="Dia 8" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-09.jpg" alt="Dia 9" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-10.jpg" alt="Dia 10" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-11.jpg" alt="Dia 11" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-12.jpg" alt="Dia 12" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-13.jpg" alt="Dia 13" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-14.jpg" alt="Dia 14" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-15.jpg" alt="Dia 15" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-16.jpg" alt="Dia 16" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-17.jpg" alt="Dia 17" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-18.jpg" alt="Dia 18" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-19.jpg" alt="Dia 19" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-20.jpg" alt="Dia 20" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-21.jpg" alt="Dia 21" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-22.jpg" alt="Dia 22" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-23.jpg" alt="Dia 23" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-24.jpg" alt="Dia 24" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-25.jpg" alt="Dia 25" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-26.jpg" alt="Dia 26" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-27.jpg" alt="Dia 27" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-28.jpg" alt="Dia 28" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-29.jpg" alt="Dia 29" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-30.jpg" alt="Dia 30" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-31.jpg" alt="Dia 31" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-32.jpg" alt="Dia 32" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-33.jpg" alt="Dia 33" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-34.jpg" alt="Dia 34" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-35.jpg" alt="Dia 35" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-36.jpg" alt="Dia 36" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-37.jpg" alt="Dia 37" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-38.jpg" alt="Dia 38" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-39.jpg" alt="Dia 39" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-40.jpg" alt="Dia 40" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-41.jpg" alt="Dia 41" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-42.jpg" alt="Dia 42" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-43.jpg" alt="Dia 43" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-44.jpg" alt="Dia 44" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-45.jpg" alt="Dia 45" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-46.jpg" alt="Dia 46" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-47.jpg" alt="Dia 47" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-48.jpg" alt="Dia 48" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-49.jpg" alt="Dia 49" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-50.jpg" alt="Dia 50" width="1280" height="720" loading="lazy"></li>
+      <li><img src="slides/d-51.jpg" alt="Dia 51" width="1280" height="720" loading="lazy"></li>
+  </ul>
+  <div class="deckbar">
+    <button class="btn small" type="button" id="prev">Vorige</button>
+    <span id="pos">1 / 51</span>
+    <button class="btn small" type="button" id="next">Volgende</button>
+  </div>
+  <p style="margin:12px 0 0"><a class="btn" id="dl" href="presentatie.pdf" download="AI in onderwijs.pdf" style="display:inline-block;text-decoration:none">Download de presentatie (pdf)</a></p>
+</div>
+
+<style>
+.links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.links li{border-bottom:1px solid var(--line)}
+.links a{display:flex;justify-content:space-between;gap:16px;padding:11px 2px;text-decoration:none;color:var(--ink);flex-wrap:wrap}
+.links b{font-weight:700}
+.links span{color:var(--muted);font-size:.95rem}
+</style>
+<h2 id="links">Links</h2>
+<ul class="links">
+  <li><a href="https://tiktokenizer.com"><b>Tiktokenizer</b><span>Hoe een model je tekst in tokens knipt</span></a></li>
+  <li><a href="https://poloclub.github.io/transformer-explainer"><b>Transformer Explainer</b><span>Hoe een model het volgende woord kiest</span></a></li>
+  <li><a href="https://aivoordocenten.nl/promptbibliotheek-voor-docenten/"><b>Promptbibliotheek voor docenten</b><span>Kant-en-klare prompts per taak</span></a></li>
+  <li><a href="https://arena.ai/leaderboard/agent/work"><b>Arena</b><span>Welke modellen scoren het best?</span></a></li>
+  <li><a href="https://centrumdigitaalleren.be/brain-tool/"><b>Brain-tool</b><span>Overzicht van onderwijstools</span></a></li>
+  <li><a href="https://www.vlaanderen.be/kenniscentrum-digisprong/nieuws/werken-met-edtech-hou-rekening-met-deze-2-zaken-voor-informatieveiligheid"><b>Kenniscentrum Digisprong</b><span>Edtech en informatieveiligheid</span></a></li>
+  <li><a href="https://artificialintelligenceact.eu"><b>AI Act</b><span>De Europese regels</span></a></li>
+</ul>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+  var here=location.origin+location.pathname.replace(/index\.html$/,"");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-url]"),function(el){el.textContent=here.replace(/^https?:\/\//,"").replace(/\/$/,"")});
+  try{var q=qrcode(0,"M");q.addData(here);q.make();var svg=q.createSvgTag({scalable:true,margin:2});Array.prototype.forEach.call(document.querySelectorAll("[data-qr]"),function(el){el.innerHTML=svg})}catch(e){}
+
+  var KEY="ai-onderwijs-v2",state={b:{},cases:{}};
+  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p.b)state.b=p.b;if(p.cases)state.cases=p.cases}}catch(e){}
+  var timer=null;
+  function save(){clearTimeout(timer);timer=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}},300)}
+
+  var big=document.getElementById("qr-big");
+  document.getElementById("qr-open").addEventListener("click",function(){big.classList.add("on");document.getElementById("qr-close").focus()});
+  document.getElementById("qr-close").addEventListener("click",function(){big.classList.remove("on");document.getElementById("qr-open").focus()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")big.classList.remove("on")});
+
+  var CASES=[
+    "Een klaslijst met namen en punten plakken om rapportcommentaar te laten schrijven.",
+    "Een toets laten maken op basis van je eigen cursus.",
+    "Oefeningen vragen voor “een leerling van 14 met dyslexie uit 3B”.",
+    "Een boze mail van een ouder plakken en een antwoord vragen.",
+    "Tips vragen voor “een leerling die traag leest en snel afhaakt”.",
+    "Leerlingen van het eerste jaar een account laten aanmaken bij een chatbot."
+  ];
+  var LABELS=["Mag","Mits aanpassing","Mag niet"],list=document.getElementById("cases");
+  CASES.forEach(function(c,i){
+    var li=document.createElement("li"),t=document.createElement("span");t.textContent=c;li.appendChild(t);
+    var row=document.createElement("div");row.className="choices";row.setAttribute("role","group");row.setAttribute("aria-label","Keuze voor situatie "+(i+1));
+    LABELS.forEach(function(l,j){
+      var b=document.createElement("button");b.type="button";b.textContent=l;b.setAttribute("aria-pressed",state.cases[i]===j?"true":"false");
+      b.addEventListener("click",function(){
+        state.cases[i]=(state.cases[i]===j)?null:j;
+        Array.prototype.forEach.call(row.children,function(x,n){x.setAttribute("aria-pressed",state.cases[i]===n?"true":"false")});
+        save();
+      });
+      row.appendChild(b);
+    });
+    li.appendChild(row);list.appendChild(li);
+  });
+
+  var out=document.getElementById("b-out");
+  function build(){
+    var b=state.b,lines=[];
+    function v(k){return (b[k]||"").trim()}
+    if(v("rol"))lines.push("Rol: Je bent "+v("rol").replace(/\.$/,"")+".");
+    if(v("taak"))lines.push("Taak: "+v("taak"));
+    if(v("context"))lines.push("Context: "+v("context"));
+    if(v("beperk"))lines.push("Beperkingen: "+v("beperk"));
+    if(v("format"))lines.push("Outputformaat: "+v("format"));
+    if(v("voorbeeld")){lines.push("");lines.push("Volg dit voorbeeld voor stijl, niveau en opbouw:");lines.push(v("voorbeeld"))}
+    out.textContent=lines.length?lines.join("\n"):"Je prompt verschijnt hier.";
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-b]"),function(el){
+    var k=el.getAttribute("data-b");if(state.b[k])el.value=state.b[k];
+    el.addEventListener("input",function(){state.b[k]=el.value;build();save()});
+  });
+  build();
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"),function(btn){
+    btn.addEventListener("click",function(){
+      var label=btn.textContent,text=btn.parentNode.querySelector("pre").textContent;
+      function done(t){btn.textContent=t;setTimeout(function(){btn.textContent=label},1600)}
+      try{navigator.clipboard.writeText(text).then(function(){done("Gekopieerd")},function(){done("Lukt niet")})}catch(e){done("Lukt niet")}
+    });
+  });
+
+  var deck=document.getElementById("deck"),pos=document.getElementById("pos"),N=deck.children.length;
+  function idx(){return Math.max(0,Math.min(N-1,Math.round(deck.scrollLeft/deck.clientWidth)))}
+  function go(i){i=Math.max(0,Math.min(N-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:"auto"})}
+  var st=null;
+  deck.addEventListener("scroll",function(){clearTimeout(st);st=setTimeout(function(){pos.textContent=(idx()+1)+" / "+N},60)});
+  document.getElementById("prev").addEventListener("click",function(){go(idx()-1)});
+  document.getElementById("next").addEventListener("click",function(){go(idx()+1)});
+  var poText="",poCopy=document.getElementById("po-copy"),poDl=document.getElementById("po-dl");
+  fetch("prompt-optimizer.md").then(function(r){return r.ok?r.text():""}).then(function(t){poText=t},function(){});
+  function flash(btn,t){var l=btn.getAttribute("data-l")||btn.textContent;btn.setAttribute("data-l",l);btn.textContent=t;setTimeout(function(){btn.textContent=l},2000)}
+  poCopy.addEventListener("click",function(){
+    if(!poText){flash(poCopy,"Nog even laden ...");return}
+    try{navigator.clipboard.writeText(poText).then(function(){flash(poCopy,"Gekopieerd")},function(){flash(poCopy,"Lukt niet")})}catch(e){flash(poCopy,"Lukt niet")}
+  });
+  var dl=document.getElementById("dl");
+  if(window.claude&&typeof window.claude.use==="function"){
+    window.claude.use("downloads").then(function(d){
+      if(!d)return;
+      dl.hidden=false;
+      poDl.hidden=false;
+      poDl.addEventListener("click",function(){
+        if(!poText){flash(poDl,"Nog even laden ...");return}
+        d.save({filename:"prompt-optimizer.md",data:poText}).then(function(){flash(poDl,"Opgeslagen")},function(e){if(!(e&&e.code==="declined"))flash(poDl,"Lukt hier niet")});
+      });
+      var label=dl.textContent;
+      function reset(t){dl.textContent=t;dl.disabled=false;setTimeout(function(){dl.textContent=label},2500)}
+      dl.addEventListener("click",function(){
+        dl.disabled=true;dl.textContent="Even geduld ...";
+        fetch("presentatie.pdf").then(function(r){if(!r.ok)throw {code:"unavailable"};return r.blob()})
+          .then(function(blob){return d.save({filename:"AI in onderwijs.pdf",data:blob})})
+          .then(function(){reset("Opgeslagen")},function(e){reset(e&&e.code==="declined"?label:"Downloaden lukt hier niet")});
+      });
+    },function(){});
+  }
+  deck.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){e.preventDefault();go(idx()+1)}if(e.key==="ArrowLeft"){e.preventDefault();go(idx()-1)}});
+})();
+</script>
+</body>
+</html>
